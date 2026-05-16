@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>منصة ألعاب يمنى مهداوي</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: radial-gradient(circle at top, #1e3a8a, #0f172a 80%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: white;
+    overflow-x: hidden;
+  }
+  #homePage {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 1.5rem;
+  }
+  .main-title {
+    font-size: clamp(28px, 8vw, 55px);
+    font-weight: bold;
+    color: #38bdf8;
+    text-shadow: 0 0 20px rgba(56,189,248,0.6);
+    text-align: center;
+    animation: floatTitle 2s ease-in-out infinite;
+  }
+  @keyframes floatTitle {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+    100% { transform: translateY(0); }
+  }
+  .games-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .game-card {
+    width: 150px;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(12px);
+    border-radius: 28px;
+    padding: 1rem 0.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.3s;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .game-card:active { transform: scale(0.96); background: rgba(56,189,248,0.3); }
+  .game-icon { font-size: 45px; margin-bottom: 8px; }
+  .game-name { font-size: 16px; font-weight: bold; }
+  .game-page {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background: radial-gradient(circle at center, #0f172a, #020617);
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow-y: auto;
+    padding: 15px;
+  }
+  .top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: rgba(0,0,0,0.5);
+    border-radius: 60px;
+    margin-bottom: 10px;
+  }
+  .back-btn {
+    background: #ef4444;
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 40px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .score-area {
+    background: rgba(255,255,255,0.15);
+    padding: 6px 16px;
+    border-radius: 40px;
+    font-size: 18px;
+  }
+  .game-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: 20px;
+  }
+  button, .ctrl-btn {
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  .ctrl-btn {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: #38bdf8;
+    border: none;
+    font-size: 32px;
+    font-weight: bold;
+    color: #0f172a;
+    transition: 0.1s;
+    margin: 5px;
+  }
+  .ctrl-btn:active { transform: scale(0.9); background: #f1c40f; }
+  .info-text {
+    text-align: center;
+    font-size: 14px;
+    background: rgba(0,0,0,0.4);
+    padding: 8px;
+    border-radius: 20px;
+    margin-top: 5px;
+  }
+  .puzzle-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    width: 90%;
+    max-width: 350px;
+    background: #1e293b;
+    padding: 12px;
+    border-radius: 24px;
+  }
+  .puzzle-tile {
+    aspect-ratio: 1;
+    background: #38bdf8;
+    color: #0f172a;
+    font-size: 28px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: 0.1s;
+  }
+  .puzzle-tile.empty {
+    background: #0f172a;
+    cursor: pointer;
+  }
+  .color-option {
+    font-size: 24px;
+    padding: 12px 20px;
+    border-radius: 60px;
+    border: none;
+    margin: 8px;
+    width: 110px;
+    font-weight: bold;
+  }
+  @media (max-width: 550px) {
+    .game-card { width: 130px; }
+    .ctrl-btn { width: 60px; height: 60px; font-size: 28px; }
+    .puzzle-tile { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- الصفحة الرئيسية -->
+<div id="homePage">
+  <div class="main-title">🎮 منصة ألعاب يمنى مهداوي</div>
+  <div class="games-grid">
+    <div class="game-card" onclick="showGame('pong')"><div class="game-icon">🏓</div><div class="game-name">طابة ومضرب</div></div>
+    <div class="game-card" onclick="showGame('color')"><div class="game-icon">🎨</div><div class="game-name">الذكاء للألوان</div></div>
+    <div class="game-card" onclick="showGame('puzzle')"><div class="game-icon">🔢</div><div class="game-name">ترتيب الأرقام</div></div>
+    <div class="game-card" onclick="showGame('math')"><div class="game-icon">🧮</div><div class="game-name">عمليات حسابية</div></div>
+    <div class="game-card" onclick="showGame('search')"><div class="game-icon">🔍</div><div class="game-name">البحث البصري</div></div>
+    <div class="game-card" onclick="showGame('memory')"><div class="game-icon">🧠</div><div class="game-name">الذاكرة</div></div>
+  </div>
+  <div class="info-text">✨ ألعاب ذكاء وتفكير - اضغط على اللعبة لتبدأ</div>
+</div>
+
+<!-- لعبة Pong (مضرب وكرة) مصححة -->
+<div id="pongGame" class="game-page">
+  <div class="top-bar"><button class="back-btn" onclick="goHome()">⬅ رجوع</button><div class="score-area">🎯 <span id="pongScore">0</span></div></div>
+  <div class="game-container"><canvas id="pongCanvas" width="900" height="500" style="width:100%; max-width:500px; background:#000; border-radius:20px;"></canvas></div>
+  <div class="number-buttons"><button class="ctrl-btn" id="pongUp">▲</button><button class="ctrl-btn" id="pongDown">▼</button></div>
+  <div class="info-text">اضغط ▲ ▼ لتحريك المضرب</div>
+</div>
+
+<!-- لعبة الألوان المصححة -->
+<div id="colorGame" class="game-page">
+  <div class="top-bar"><button class="back-btn" onclick="goHome()">⬅ رجوع</button><div class="score-area">⭐ <span id="colorScore">0</span></div></div>
+  <div class="game-container">
+    <div id="colorQuestion" style="font-size: 36px; background:#1e293b; padding: 20px 30px; border-radius: 60px;"></div>
+    <div id="colorOptions" class="number-buttons"></div>
+  </div>
+  <div class="info-text">اختر اللون المطابق لاسم النص (تجاهل لون الحروف)</div>
+</div>
+
+<!-- لعبة ترتيب الأرقام (15 Puzzle) -->
+<div id="puzzleGame" class="game-page">
+  <div class="top-bar"><button class="back-btn" onclick="goHome()">⬅ رجوع</button><div class="score-area">🧩 <span id="puzzleMoves">0</span></div></div>
+  <div class="game-container">
+    <div id="puzzleGrid" class="puzzle-grid"></div>
+    <button class="ctrl-btn" id="shuffleBtn" style="width:auto; padding:0 20px; border-radius:40px;">خلط</button>
+  </div>
+  <div class="info-text">رتب الأرقام من 1 إلى 15 (اترك الخانة فارغة في الأسفل)</div>
+</div>
+
+<!-- لعبة العمليات الحسابية -->
+<div id="mathGame" class="game-page">
+  <div class="top-bar"><button class="back-btn" onclick="goHome()">⬅ رجوع</button><div class="score-area">➕ <span id="mathScore">0</span></div></div>
+  <div class="game-container">
+    <div id="mathQuestion" style="font-size: 40px; background:#1e293b; padding: 25px; border-radius: 60px;">5 + 3 = ?</div>
+    <div id="mathOptions" class="number-buttons"></div>
+  </div>
+  <div class="info-text">اختر الإجابة الصحيحة</div>
+</div>
+
+<!-- لعبة البحث البصري -->
+<div id="searchGame" class="game-page">
+  <div class="top-bar"><button class="back-btn" onclick="goHome()">⬅ رجوع</button><div class="score-area">🔍 <span id="searchScore">0</span></div></div>
+  <div class="game-container">
+    <div id="searchTarget" style="font-size: 28px; background: #f1c40f; color:#0f172a; padding: 12px 24px; border-radius: 40px;">ابحث عن: 🍎</div>
+    <div id="searchGrid" class="puzzle-grid" style="grid-template-columns: repeat(4,1fr); gap:8px;"></div>
+  </div>
+  <div class="info-text">اضغط على الرمز المطلوب بأسرع وقت</div>
+</div>
+
+<!-- لعبة الذاكرة -->
+<div id="memoryGame" class="game-page">
+  <div class="top-bar"><button class="back-btn" onclick="goHome()">⬅ رجوع</button><div class="score-area">🧩 <span id="memoryMatches">0</span>/<span id="memoryTotal">8</span></div></div>
+  <div id="memoryGrid" class="puzzle-grid" style="grid-template-columns: repeat(4,1fr);"></div>
+  <div class="info-text">تذكر أماكن البطاقات المتطابقة</div>
+</div>
+
+<script>
+  // ========== إدارة الصفحات ==========
+  function showGame(gameId) {
+    document.querySelectorAll('.game-page').forEach(p => p.style.display = 'none');
+    document.getElementById('homePage').style.display = 'none';
+    if (gameId === 'pong') { document.getElementById('pongGame').style.display = 'flex'; initPong(); }
+    else if (gameId === 'color') { document.getElementById('colorGame').style.display = 'flex'; initColorGame(); }
+    else if (gameId === 'puzzle') { document.getElementById('puzzleGame').style.display = 'flex'; initPuzzle(); }
+    else if (gameId === 'math') { document.getElementById('mathGame').style.display = 'flex'; initMathGame(); }
+    else if (gameId === 'search') { document.getElementById('searchGame').style.display = 'flex'; initSearchGame(); }
+    else if (gameId === 'memory') { document.getElementById('memoryGame').style.display = 'flex'; initMemoryGame(); }
+  }
+  function goHome() {
+    document.querySelectorAll('.game-page').forEach(p => p.style.display = 'none');
+    document.getElementById('homePage').style.display = 'flex';
+  }
+
+  // ========== لعبة Pong (مصححة بالكامل) ==========
+  let pongCtx, pongAnim, paddleY, paddleH=100, paddleW=12, paddleSpeed=8;
+  let ball = { x: 400, y: 250, r: 8, vx: 3.5, vy: 2.8 };
+  let pongScoreVal=0, upPress=false, downPress=false, canvasW=600, canvasH=400;
+
+  function initPong() {
+    if(pongAnim) cancelAnimationFrame(pongAnim);
+    const canvas = document.getElementById('pongCanvas');
+    canvasW = canvas.clientWidth > 100 ? canvas.clientWidth : 600;
+    canvasH = canvas.clientHeight > 100 ? canvas.clientHeight : 400;
+    canvas.width = canvasW;
+    canvas.height = canvasH;
+    pongCtx = canvas.getContext('2d');
+    paddleY = canvasH/2 - paddleH/2;
+    ball = { x: canvasW/2, y: canvasH/2, r: 8, vx: 3.5, vy: 2.8 };
+    pongScoreVal = 0;
+    document.getElementById('pongScore').innerText = pongScoreVal;
+    setupPongControls();
+    function update() {
+      if(upPress && paddleY > 0) paddleY -= paddleSpeed;
+      if(downPress && paddleY + paddleH < canvasH) paddleY += paddleSpeed;
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+      // ارتداد علوي سفلي
+      if(ball.y - ball.r <= 0) { ball.y = ball.r; ball.vy = -ball.vy; }
+      if(ball.y + ball.r >= canvasH) { ball.y = canvasH - ball.r; ball.vy = -ball.vy; }
+      // التصادم مع المضرب (على اليسار)
+      if(ball.vx < 0 && ball.x - ball.r <= 30 && ball.x + ball.r >= 30 &&
+         ball.y + ball.r >= paddleY && ball.y - ball.r <= paddleY + paddleH) {
+        let hitPos = (ball.y - paddleY) / paddleH;
+        ball.vx = -ball.vx;
+        // تغيير زاوية الانعكاس حسب مكان الضرب
+        ball.vy += (hitPos - 0.5) * 3;
+        if(Math.abs(ball.vy) < 2) ball.vy = ball.vy > 0 ? 2 : -2;
+        if(Math.abs(ball.vy) > 8) ball.vy = ball.vy > 0 ? 8 : -8;
+        ball.x = 30 + ball.r;
+        pongScoreVal++;
+        document.getElementById('pongScore').innerText = pongScoreVal;
+        // زيادة السرعة قليلاً كل 3 نقاط
+        if(pongScoreVal % 3 === 0 && Math.abs(ball.vx) < 9) {
+          ball.vx += (ball.vx > 0 ? 0.5 : -0.5);
+        }
+      }
+      // خسارة إذا خرجت من اليسار
+      if(ball.x + ball.r < 0) {
+        alert(`انتهت اللعبة! نقاطك: ${pongScoreVal}`);
+        initPong();
+        return;
+      }
+      // ارتداد من اليمين
+      if(ball.x + ball.r >= canvasW) {
+        ball.x = canvasW - ball.r;
+        ball.vx = -ball.vx;
+      }
+      drawPong();
+      pongAnim = requestAnimationFrame(update);
+    }
+    function drawPong() {
+      pongCtx.clearRect(0,0,canvasW,canvasH);
+      pongCtx.fillStyle = '#0a0f1e';
+      pongCtx.fillRect(0,0,canvasW,canvasH);
+      pongCtx.fillStyle = '#38bdf8';
+      pongCtx.fillRect(25, paddleY, paddleW, paddleH);
+      pongCtx.beginPath();
+      pongCtx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2);
+      pongCtx.fillStyle = 'white';
+      pongCtx.fill();
+      pongCtx.setLineDash([10,10]);
+      pongCtx.beginPath();
+      pongCtx.moveTo(canvasW/2,0);
+      pongCtx.lineTo(canvasW/2,canvasH);
+      pongCtx.strokeStyle = '#38bdf8';
+      pongCtx.stroke();
+    }
+    update();
+  }
+
+  function setupPongControls() {
+    const upBtn = document.getElementById('pongUp');
+    const downBtn = document.getElementById('pongDown');
+    if(!upBtn || !downBtn) return;
+    const handleStart = (e, dir) => { e.preventDefault(); if(dir==='up') upPress=true; else downPress=true; };
+    const handleEnd = (e, dir) => { e.preventDefault(); if(dir==='up') upPress=false; else downPress=false; };
+    upBtn.addEventListener('touchstart', e=>handleStart(e,'up')); upBtn.addEventListener('touchend', e=>handleEnd(e,'up'));
+    upBtn.addEventListener('mousedown', e=>handleStart(e,'up')); upBtn.addEventListener('mouseup', e=>handleEnd(e,'up'));
+    downBtn.addEventListener('touchstart', e=>handleStart(e,'down')); downBtn.addEventListener('touchend', e=>handleEnd(e,'down'));
+    downBtn.addEventListener('mousedown', e=>handleStart(e,'down')); downBtn.addEventListener('mouseup', e=>handleEnd(e,'down'));
+    window.addEventListener('keydown', e=>{ if(e.key==='ArrowUp') upPress=true; if(e.key==='ArrowDown') downPress=true; });
+    window.addEventListener('keyup', e=>{ if(e.key==='ArrowUp') upPress=false; if(e.key==='ArrowDown') downPress=false; });
+  }
+
+  // ========== لعبة الألوان (منطق صحيح) ==========
+  let colorScoreVal = 0, currentColorCorrect = '';
+  const colorNames = ['أحمر', 'أزرق', 'أخضر', 'أصفر', 'بنفسجي'];
+  const colorCodes = { 'أحمر':'#e63946', 'أزرق':'#1e90ff', 'أخضر':'#2ecc71', 'أصفر':'#f1c40f', 'بنفسجي':'#9b59b6' };
+
+  function initColorGame() {
+    colorScoreVal = 0;
+    document.getElementById('colorScore').innerText = '0';
+    generateColorRound();
+  }
+  function generateColorRound() {
+    const word = colorNames[Math.floor(Math.random()*colorNames.length)];
+    const inkColor = colorNames[Math.floor(Math.random()*colorNames.length)];
+    currentColorCorrect = word;
+    document.getElementById('colorQuestion').innerHTML = `<span style="color:${colorCodes[inkColor]};">${word}</span>`;
+    const optsDiv = document.getElementById('colorOptions');
+    optsDiv.innerHTML = '';
+    const shuffled = [...colorNames].sort(()=>Math.random()-0.5);
+    shuffled.forEach(col => {
+      const btn = document.createElement('button');
+      btn.innerText = col;
+      btn.style.backgroundColor = colorCodes[col];
+      btn.style.color = 'white';
+      btn.classList.add('color-option');
+      btn.onclick = () => {
+        if(col === currentColorCorrect) {
+          colorScoreVal++;
+          document.getElementById('colorScore').innerText = colorScoreVal;
+          generateColorRound();
+        } else {
+          alert(`خطأ! اللون الصحيح هو ${currentColorCorrect}`);
+          colorScoreVal = 0;
+          document.getElementById('colorScore').innerText = '0';
+          generateColorRound();
+        }
+      };
+      optsDiv.appendChild(btn);
+    });
+  }
+
+  // ========== لعبة ترتيب الأرقام (15 Puzzle) ==========
+  let puzzleBoard = [], puzzleMoves = 0, puzzleEmptyPos = {x:3, y:3};
+  function initPuzzle() {
+    puzzleBoard = [
+      [1,2,3,4],
+      [5,6,7,8],
+      [9,10,11,12],
+      [13,14,15,0]
+    ];
+    puzzleEmptyPos = {x:3, y:3};
+    puzzleMoves = 0;
+    document.getElementById('puzzleMoves').innerText = puzzleMoves;
+    renderPuzzle();
+    // أضف زر الخلط
+    document.getElementById('shuffleBtn').onclick = () => shufflePuzzle(100);
+  }
+  function shufflePuzzle(steps=100) {
+    for(let i=0;i<steps;i++) {
+      const neighbors = [];
+      if(puzzleEmptyPos.x > 0) neighbors.push({x: puzzleEmptyPos.x-1, y: puzzleEmptyPos.y});
+      if(puzzleEmptyPos.x < 3) neighbors.push({x: puzzleEmptyPos.x+1, y: puzzleEmptyPos.y});
+      if(puzzleEmptyPos.y > 0) neighbors.push({x: puzzleEmptyPos.x, y: puzzleEmptyPos.y-1});
+      if(puzzleEmptyPos.y < 3) neighbors.push({x: puzzleEmptyPos.x, y: puzzleEmptyPos.y+1});
+      const rand = neighbors[Math.floor(Math.random()*neighbors.length)];
+      swapTiles(puzzleEmptyPos, rand);
+      puzzleEmptyPos = rand;
+    }
+    puzzleMoves = 0;
+    document.getElementById('puzzleMoves').innerText = puzzleMoves;
+    renderPuzzle();
+  }
+  function swapTiles(pos1, pos2) {
+    let temp = puzzleBoard[pos1.x][pos1.y];
+    puzzleBoard[pos1.x][pos1.y] = puzzleBoard[pos2.x][pos2.y];
+    puzzleBoard[pos2.x][pos2.y] = temp;
+  }
+  function moveTile(x, y) {
+    if((Math.abs(x - puzzleEmptyPos.x) + Math.abs(y - puzzleEmptyPos.y)) === 1) {
+      swapTiles({x,y}, puzzleEmptyPos);
+      puzzleEmptyPos = {x, y};
+      puzzleMoves++;
+      document.getElementById('puzzleMoves').innerText = puzzleMoves;
+      renderPuzzle();
+      // تحقق من الفوز
+      let win = true;
+      for(let i=0;i<4;i++) {
+        for(let j=0;j<4;j++) {
+          if(i===3 && j===3) continue;
+          if(puzzleBoard[i][j] !== i*4 + j+1) win=false;
+        }
+      }
+      if(win) setTimeout(()=>alert("🎉 تهانينا! لقد رتبت الأرقام!"), 100);
+    }
+  }
+  function renderPuzzle() {
+    const container = document.getElementById('puzzleGrid');
+    container.innerHTML = '';
+    for(let i=0;i<4;i++) {
+      for(let j=0;j<4;j++) {
+        const val = puzzleBoard[i][j];
+        const tile = document.createElement('div');
+        tile.className = 'puzzle-tile';
+        if(val === 0) {
+          tile.classList.add('empty');
+          tile.innerText = '';
+        } else {
+          tile.innerText = val;
+        }
+        tile.onclick = (function(x,y){ return function(){ moveTile(x,y); }; })(i,j);
+        container.appendChild(tile);
+      }
+    }
+  }
+
+  // ========== العمليات الحسابية ==========
+  let mathScoreVal=0, currentMathCorrect=0;
+  function initMathGame() {
+    mathScoreVal=0;
+    document.getElementById('mathScore').innerText='0';
+    generateMathQuestion();
+  }
+  function generateMathQuestion() {
+    const isAdd = Math.random()<0.5;
+    let a = Math.floor(Math.random()*20)+1;
+    let b = Math.floor(Math.random()*20)+1;
+    if(!isAdd && a<b) [a,b]=[b,a];
+    const question = isAdd ? `${a} + ${b}` : `${a} - ${b}`;
+    const correct = isAdd ? a+b : a-b;
+    currentMathCorrect = correct;
+    document.getElementById('mathQuestion').innerHTML = `${question} = ?`;
+    let opts = new Set([correct]);
+    while(opts.size<4) opts.add(correct + Math.floor(Math.random()*10)-5);
+    const options = Array.from(opts).sort(()=>Math.random()-0.5);
+    const container = document.getElementById('mathOptions');
+    container.innerHTML = '';
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.innerText = opt;
+      btn.classList.add('ctrl-btn');
+      btn.onclick = () => {
+        if(opt === currentMathCorrect) {
+          mathScoreVal++;
+          document.getElementById('mathScore').innerText = mathScoreVal;
+          generateMathQuestion();
+        } else {
+          alert(`خطأ! الإجابة الصحيحة هي ${currentMathCorrect}`);
+          mathScoreVal = 0;
+          document.getElementById('mathScore').innerText = '0';
+          generateMathQuestion();
+        }
+      };
+      container.appendChild(btn);
+    });
+  }
+
+  // ========== البحث البصري ==========
+  let searchScoreVal=0, searchTarget='', searchItems=[];
+  const icons = ['🍎','🍌','🍒','🍇','🥝','🍉','🐶','🐱','🐭','⭐','❤️','🔔'];
+  function initSearchGame() {
+    searchScoreVal = 0;
+    document.getElementById('searchScore').innerText = '0';
+    newSearchRound();
+  }
+  function newSearchRound() {
+    searchTarget = icons[Math.floor(Math.random()*icons.length)];
+    document.getElementById('searchTarget').innerHTML = `ابحث عن: ${searchTarget}`;
+    const gridSize = 16;
+    searchItems = [];
+    for(let i=0;i<gridSize;i++) searchItems.push(icons[Math.floor(Math.random()*icons.length)]);
+    // تأكد وجود 2-3 أهداف
+    let targetCount = 2+Math.floor(Math.random()*3);
+    for(let i=0;i<targetCount;i++) {
+      let pos = Math.floor(Math.random()*gridSize);
+      searchItems[pos] = searchTarget;
+    }
+    const container = document.getElementById('searchGrid');
+    container.innerHTML = '';
+    searchItems.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'puzzle-tile';
+      div.innerText = item;
+      div.style.background = '#1e293b';
+      div.style.fontSize = '32px';
+      div.onclick = () => {
+        if(item === searchTarget) {
+          searchScoreVal++;
+          document.getElementById('searchScore').innerText = searchScoreVal;
+          newSearchRound();
+        } else {
+          alert(`رمز خاطئ! ابحث عن ${searchTarget}`);
+          searchScoreVal = 0;
+          document.getElementById('searchScore').innerText = '0';
+          newSearchRound();
+        }
+      };
+      container.appendChild(div);
+    });
+  }
+
+  // ========== لعبة الذاكرة (مصححة) ==========
+  let memoryCards=[], memoryFlipped=[], memoryMatched=[], memoryLock=false, firstMem=null, matchesCount=0;
+  const memIcons = ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼'];
+  function initMemoryGame() {
+    let deck = [...memIcons, ...memIcons];
+    for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+    memoryCards = deck;
+    memoryFlipped = new Array(16).fill(false);
+    memoryMatched = new Array(16).fill(false);
+    matchesCount = 0;
+    firstMem = null;
+    memoryLock = false;
+    document.getElementById('memoryMatches').innerText = '0';
+    document.getElementById('memoryTotal').innerText = memIcons.length;
+    renderMemory();
+  }
+  function renderMemory() {
+    const grid = document.getElementById('memoryGrid');
+    grid.innerHTML = '';
+    memoryCards.forEach((card, idx) => {
+      const div = document.createElement('div');
+      div.className = 'puzzle-tile';
+      div.style.background = memoryMatched[idx] ? '#2ecc71' : (memoryFlipped[idx] ? '#f1c40f' : '#1e293b');
+      div.innerText = (memoryFlipped[idx] || memoryMatched[idx]) ? card : '?';
+      div.onclick = () => flipMemory(idx);
+      grid.appendChild(div);
+    });
+  }
+  function flipMemory(idx) {
+    if(memoryLock) return;
+    if(memoryMatched[idx]) return;
+    if(memoryFlipped[idx]) return;
+    memoryFlipped[idx] = true;
+    renderMemory();
+    if(firstMem === null) { firstMem = idx; }
+    else {
+      if(memoryCards[firstMem] === memoryCards[idx]) {
+        memoryMatched[firstMem] = true;
+        memoryMatched[idx] = true;
+        matchesCount++;
+        document.getElementById('memoryMatches').innerText = matchesCount;
+        firstMem = null;
+        if(matchesCount === memIcons.length) setTimeout(()=>alert('🎉 فزت! أكملت الذاكرة'),100);
+        renderMemory();
+      } else {
+        memoryLock = true;
+        setTimeout(()=>{
+          memoryFlipped[firstMem] = false;
+          memoryFlipped[idx] = false;
+          firstMem = null;
+          memoryLock = false;
+          renderMemory();
+        }, 800);
+      }
+    }
+  }
+
+  // بدء التشغيل
+  document.getElementById('homePage').style.display = 'flex';
+</script>
+</body>
+</html>
